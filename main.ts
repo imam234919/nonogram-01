@@ -57,8 +57,8 @@ if(m<.02)break}
 const o={r,c,bel:new Float64Array(N)};
 for(let i=0;i<N;i++)o.bel[i]=g[i]>=0?g[i]:sg(r[i]+c[i]);
 return o};
-let BK=0;
-const S=(g,w,h,R,C,s,sr,sc)=>{if(!G(g,w,h,R,C,sr,sc))return null;
+let BK=0,NN=0;
+const S=(g,w,h,R,C,s,sr,sc)=>{if(++NN>3e4)throw 0;if(!G(g,w,h,R,C,sr,sc))return null;
 let bi=-1,bc=-1;
 for(let i=0;i<g.length;i++)if(g[i]<0){const t=Math.abs(s.bel[i]-.5);if(t>bc){bc=t;bi=i}}
 if(bi<0)return g;
@@ -68,8 +68,9 @@ let u=g.slice();u[bi]=v;let q=S(u,w,h,R,C,s,[(bi/w)|0],[bi%w]);if(q)return q;
 BK++;g[bi]=1-v;return S(g,w,h,R,C,s,[(bi/w)|0],[bi%w])};
 const V=t=>{let s=t.trim().split("\n").map(x=>x.trim().split(/\s+/).map(Number));let w=s[0][0],h=s[0][1],R=[],C=[];
 for(let r=0;r<h;r++)R.push(s[1+r][0]?s[1+r]:[]);for(let c=0;c<w;c++)C.push(s[1+h+c][0]?s[1+h+c]:[]);
-let g=new Int8Array(w*h).fill(-1);G(g,w,h,R,C);BK=0;
+let g=new Int8Array(w*h).fill(-1);G(g,w,h,R,C);BK=0;NN=0;
 let st=B(g,w,h,R,C,25,null)||{r:new Float64Array(w*h),c:new Float64Array(w*h),bel:new Float64Array(w*h).fill(.5)};
-let r=S(g,w,h,R,C,st)||new Int8Array(w*h);
+let r;try{r=S(g,w,h,R,C,st)}catch(e){r=null}
+if(!r){r=new Int8Array(w*h);for(let i=0;i<r.length;i++)r[i]=g[i]>=0?g[i]:st.bel[i]>.5?1:0}
 return Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>r[y*w+x]?"#":".").join("")).join("\n")+"\n"};
 for(let i=1;i<=10;i++){let d="i"+String(i).padStart(3,"0");M(O+"/"+d,{recursive:true});W(O+"/"+d+"/solution.txt",V(R(I+"/"+d+"/puzzle.txt","utf8")))}
